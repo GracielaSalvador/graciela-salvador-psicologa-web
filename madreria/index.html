@@ -130,6 +130,17 @@ a.door:hover { transform: translateY(-2px); }
 .empty { text-align: center; padding: 20px; border: 1.5px dashed var(--line); border-radius: 18px; color: var(--muted); font-size: .93rem; }
 .hint { font-size: .86rem; color: var(--muted); margin: 0; }
 .clear { border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: .88rem; padding: 4px 0; }
+.nose { background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; }
+.nose .steps { display: flex; gap: 6px; } .nose .steps i { flex: 1; height: 5px; border-radius: 5px; background: var(--line); } .nose .steps i.on { background: var(--accent); }
+.nose h3 { margin: 0; font-family: var(--display); font-size: 1.25rem; line-height: 1.25; color: var(--ink); font-weight: 600; }
+.nose .lead2 { margin: -6px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.45; }
+.nose .opts { display: grid; gap: 8px; } .nose .opts.two { grid-template-columns: 1fr 1fr; }
+.nose .opt { display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; font-size: .95rem; font-weight: 700; line-height: 1.3; color: var(--ink); background: var(--bg); border: 2px solid transparent; border-radius: 16px; padding: 10px 12px; min-height: 60px; cursor: pointer; }
+.nose .opt:hover, .nose .opt:focus-visible { border-color: var(--accent); }
+.nose .opt .vis { flex: none; width: 52px; height: 52px; display: grid; place-items: center; color: var(--accent); } .nose .opt .vis svg { width: 52px; height: 52px; }
+.nose .opts.two .opt { flex-direction: column; justify-content: center; text-align: center; min-height: 104px; }
+.nose .res { margin: 0; line-height: 1.55; color: var(--ink); }
+.nose .row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .ioswarn { background: var(--surface); border: 2px solid var(--accent); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
 .ioswarn > b { font-family: var(--display); font-weight: 500; font-size: 1.15rem; color: var(--deep); } .ioswarn p { margin: 0; line-height: 1.5; }
 .ioswarn ol { margin: 4px 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; } .ioswarn .k svg { width: 18px; height: 18px; vertical-align: -3px; }
@@ -469,6 +480,7 @@ const TOOLS = [
     ico: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/>' }
 ];
 const NEEDS = [
+  ['nose', 'No sé cómo me siento', '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .9-1 1.7"/><path d="M12 16.6h.01"/>', []],
   ['reco', 'No me reconozco desde que soy madre', '<circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/><path d="M10 8h4" stroke-dasharray="1 2"/>', ['nacer', 'carino', 'carga']],
   ['sola', 'Me siento sola', '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6"/><circle cx="17" cy="11" r="2.5"/>', ['soledad', 'nacer', 'hablar']],
   ['cab', 'Tengo mil cosas en la cabeza', '<path d="M12 3c5 0 8 3.5 7.6 8.5-.2 2.6.6 4.4 0 6.6C19 20.6 16 22 12 22s-7-1.4-7.6-3.9c-.6-2.2.2-4 0-6.6C4 6.5 7 3 12 3z"/><path d="M8 10h8M8 14h6"/>', ['carga', 'ahora', 'presente', 'energia']],
@@ -478,7 +490,6 @@ const NEEDS = [
   ['exi', 'Me exijo demasiado como madre o padre', '<path d="M5 21V8M19 21V8"/><path d="M3 12h18"/>', ['liston', 'carino', 'carga']],
   ['lejos', 'Me siento lejos de mi pareja', '<circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6" stroke-dasharray="2 2"/>', ['pareja', 'hablar', 'carga']],
   ['pare', 'Discutimos más desde que llegó el bebé', '<path d="M3 5h11v7H7l-4 3z"/><path d="M10 15v1h7l4 3V9h-4"/>', ['hablar', 'impulsos', 'carga']],
-  ['nose', 'No sé muy bien qué me pasa', '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8" r="1.5"/>', ['emociones', 'ahora', 'calma']],
   ['trato', 'Me trato mal', '<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>', ['carino', 'liston']],
   ['parto', 'Me da miedo el parto', '<path d="M12 21v-7"/><circle cx="12" cy="8" r="3"/><path d="M9 8H6M18 8h-3M12 5V2"/>', ['parto', 'calma', 'nacer']],
   ['plen', 'Mi parto está cerca', '<path d="M2 15c3 0 3-7 6-7s3 7 6 7 3-4 6-4"/>', ['pleno', 'faltar', 'parto']],
@@ -518,9 +529,56 @@ function door(t) {
     <span class="ico">${svg(t.ico)}</span><span class="txt">${isNew ? '<span class="new">Nueva</span>' : ''}<strong>${t.titulo}</strong><span class="d">${t.desc}</span></span></a>
     <button class="star" data-fav="${t.id}" aria-pressed="${fav}" aria-label="${fav ? 'Quitar de favoritas' : 'Añadir a favoritas'}: ${t.titulo}">${svg(STAR, 1.8)}</button></div>`;
 }
+/* «No sé cómo me siento»: tres preguntas sobre la energía, si es agradable y el cuerpo, y tres herramientas */
+let qz = { s: 0 };
+const NZ_G = 'desconectada', NZ_MAP = {"nudo": ["calma", "emociones", "carga"], "calor": ["salto", "calma", "impulsos"], "peso": ["animo", "nacer", "soledad"], "cab": ["carga", "ahora", "presente"], "cans": ["energia", "suenopos", "carga"], "desc": ["calma", "ahora", "presente"], "nose": ["emociones", "ahora", "calma"]};
+const NZ_BODY = '<path d="M22 14.5c-5 0-8 3-8.5 8l-1.5 9h3.2l1-6v16h11.6v-16l1 6h3.2l-1.5-9c-.5-5-3.5-8-8.5-8z"/><circle cx="22" cy="7.5" r="4.3"/>';
+const nzFig = (zone, extra = '') => `<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" stroke="none" opacity=".5">${zone}</g><g ${extra}>${NZ_BODY}</g></svg>`;
+const nzBat = (n) => `<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="13" width="31" height="18" rx="4"/><path d="M39 19v6"/>${[9, 17.5, 26].slice(0, n).map(x => `<rect x="${x}" y="17" width="6.5" height="10" rx="1.5" fill="currentColor" stroke="none"/>`).join('')}</svg>`;
+const nzFace = (m, extra = '') => `<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="22" r="17"/><circle cx="16" cy="18" r="1.4" fill="currentColor"/><circle cx="28" cy="18" r="1.4" fill="currentColor"/><path d="${m}" ${extra}/></svg>`;
+const NZ_EN = [['alta', 'Acelerada, como si no pudiera parar', nzBat(3), 'Tu energía está acelerada'], ['med', 'Más o menos como siempre', nzBat(2), 'Tu energía está más o menos como siempre'], ['baja', 'Baja, sin fuerzas', nzBat(1), 'Tu energía está baja']];
+const NZ_VA = [['agr', 'Agradable', nzFace('M15 26c2 3.5 4.5 5 7 5s5-1.5 7-5')], ['des', 'Desagradable', nzFace('M15 31c2-3.5 4.5-5 7-5s5 1.5 7 5')], ['mez', 'Una mezcla', nzFace('M14 28c2.5-2.5 5-2.5 8 0s5.5 2.5 8 0')], ['nod', 'No lo distingo', nzFace('M15 28h14', 'stroke-dasharray="2 3"')]];
+const NZ_CU = [
+  ['nudo', 'Un nudo o presión en el pecho o en el estómago', nzFig('<ellipse cx="22" cy="25" rx="4.5" ry="6.5"/>'), 'y notas un nudo o presión en el pecho o en el estómago. A veces el cuerpo se pone así con el miedo, la ansiedad o el agobio.'],
+  ['calor', 'Calor o tensión en la mandíbula, los puños o los hombros', nzFig('<ellipse cx="22" cy="12.8" rx="3.2" ry="1.8"/><ellipse cx="22" cy="17" rx="8.5" ry="2.6"/><circle cx="13.5" cy="31.5" r="2.4"/><circle cx="30.5" cy="31.5" r="2.4"/>'), 'y notas calor o tensión en la mandíbula, los puños o los hombros. A veces el cuerpo se pone así con el enfado, la rabia o la impotencia.'],
+  ['peso', 'Peso o vacío por dentro', nzFig('<path d="M16.5 22h11v12h-11z"/>'), 'y notas peso o vacío por dentro. A veces el cuerpo se siente así con la tristeza, el desánimo o la soledad.'],
+  ['cab', 'La cabeza llena, que no para', nzFig('<circle cx="22" cy="7.5" r="5.8"/>'), 'y tienes la cabeza llena, sin parar. A veces pasa con la preocupación, el agobio o el estrés.'],
+  ['cans', 'Cansancio en todo el cuerpo', nzFig(NZ_BODY), 'y notas cansancio en todo el cuerpo. A veces es agotamiento, estrés acumulado o falta de descanso.'],
+  ['desc', `Como ${NZ_G}, no noto casi nada`, nzFig('', 'stroke-dasharray="2 2.6"'), `y te notas como ${NZ_G}, sin sentir casi nada. A veces la mente se aleja así cuando algo nos supera, para protegernos.`],
+  ['nose', 'No lo sé', nzFig(''), 'y no sabes muy bien qué notas en el cuerpo. Pasa a menudo, y no hace falta saberlo para cuidarte.']
+];
+function nzTools() {
+  if (qz.va === 'agr') return ['ahora', 'emociones'];
+  let ids = NZ_MAP[qz.cu].slice();
+  const front = (c) => { const i = ids.indexOf(c); if (i > 0) { ids.splice(i, 1); ids.unshift(c); } else if (i < 0) { ids.unshift(c); ids = ids.slice(0, 3); } };
+  if (qz.en === 'alta' && qz.cu !== 'cans') front('calma');
+  if (qz.en === 'baja') { const c = ['activar', 'energia', 'animo'].find(x => ids.includes(x)); if (c) front(c); }
+  return ids.filter(id => byId[id]);
+}
+function noseHTML() {
+  const steps = (n) => `<div class="steps" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`;
+  const opts = (list, key, cls = '') => `<div class="opts ${cls}">${list.map(([k, t, v]) => `<button class="opt" data-nz="${key}:${k}"><span class="vis">${v}</span><span>${t}</span></button>`).join('')}</div>`;
+  const foot = (back) => `<div class="row">${back ? '<button class="clear" data-nz="back">← Atrás</button>' : '<span></span>'}<button class="clear" id="clearNeed">Ver todas las herramientas</button></div>`;
+  if (qz.s === 0) return `<div class="nose">${steps(0)}<h3>¿Cómo está tu energía ahora?</h3><p class="lead2">No hace falta ponerle nombre para cuidarte. Te hago tres preguntas sencillas y te propongo por dónde empezar.</p>${opts(NZ_EN, 'en')}${foot(false)}</div>`;
+  if (qz.s === 1) return `<div class="nose">${steps(1)}<h3>Lo que notas, ¿es agradable o desagradable?</h3>${opts(NZ_VA, 'va', 'two')}${foot(true)}</div>`;
+  if (qz.s === 2) return `<div class="nose">${steps(2)}<h3>¿Qué notas en el cuerpo?</h3><p class="lead2">Elige lo que más se parezca.</p>${opts(NZ_CU, 'cu')}${foot(true)}</div>`;
+  const en = NZ_EN.find(x => x[0] === qz.en)[3], ids = nzTools();
+  let txt;
+  if (qz.va === 'agr') txt = `${en} y lo que notas es agradable. Date un momento para notarlo: dónde lo sientes y qué lo ha traído. Saborear lo bueno también se aprende.`;
+  else txt = `${en} ${NZ_CU.find(x => x[0] === qz.cu)[3]}${qz.va === 'mez' ? ' Que se mezclen cosas agradables y desagradables también pasa a menudo.' : qz.va === 'nod' ? ' No distinguir si es agradable o desagradable también pasa, sobre todo cuando hay mucho a la vez.' : ''} Todas las emociones tienen su función. Te propongo acompañar lo que sientes para que no te maneje.`;
+  return `<div class="nose">${steps(2)}<p class="eyebrow">Lo que me cuentas</p><p class="res">${txt}</p><p class="eyebrow">Te propongo empezar por aquí</p><div class="doors">${ids.map(id => door(byId[id])).join('')}</div>${ids.includes('emociones') || !byId.emociones ? '' : `<p class="lead2" style="margin:0">Si quieres ponerle nombre, la rueda de emociones te ayuda:</p><div class="doors">${door(byId.emociones)}</div>`}<div class="row"><button class="clear" data-nz="restart">↺ Volver a empezar</button><button class="clear" id="clearNeed">Ver todas las herramientas</button></div></div>`;
+}
+function bindNose() {
+  $$('[data-nz]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.nz.split(':');
+    if (k === 'restart') qz = { s: 0 };
+    else if (k === 'back') qz.s = qz.s === 3 && qz.va === 'agr' ? 1 : qz.s - 1;
+    else { qz[k] = v; qz.s = k === 'va' && v === 'agr' ? 3 : qz.s + 1; }
+    renderList(); const c = document.querySelector('.nose'); if (c) c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+  const cl = $('#clearNeed'); if (cl) cl.onclick = () => { need = null; qz = { s: 0 }; renderNeeds(); renderList(); };
+}
 function renderNeeds() {
   $('#needs').innerHTML = NEEDS.map(([k, t, ic]) => `<button class="need" data-need="${k}" aria-pressed="${need === k}"><span class="em">${svg(ic)}</span><b>${t}</b></button>`).join('');
-  $$('[data-need]').forEach(b => b.onclick = () => { need = need === b.dataset.need ? null : b.dataset.need; q = ''; $('#q').value = ''; $('#qx').hidden = true; area = 'all'; renderNeeds(); renderList();
+  $$('[data-need]').forEach(b => b.onclick = () => { need = need === b.dataset.need ? null : b.dataset.need; qz = { s: 0 }; q = ''; $('#q').value = ''; $('#qx').hidden = true; area = 'all'; renderNeeds(); renderList();
     if (need) $('#listBox').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
 }
 function renderTop() {
@@ -538,6 +596,7 @@ function renderList() {
   $$('[data-area]').forEach(b => b.onclick = () => { area = b.dataset.area; renderList(); });
   if (q) { const w = norm(q).split(/\s+/).filter(Boolean), res = TOOLS.filter(t => { const hay = norm(t.titulo + ' ' + t.desc + ' ' + t.kw + ' ' + AREAS.find(a => a[0] === t.area)[1]); return w.every(x => hay.includes(x)); });
     box.innerHTML = `<div class="sec"><h2>${res.length ? `${res.length} ${res.length === 1 ? 'herramienta' : 'herramientas'} para «${esc(q)}»` : `Nada para «${esc(q)}»`}</h2>${res.length ? `<div class="doors">${res.map(door).join('')}</div>` : '<div class="empty">Prueba con otra palabra, o elige cómo estás arriba.</div>'}</div>`; bind(); return; }
+  if (need === 'nose') { box.innerHTML = noseHTML(); bindNose(); bind(); return; }
   if (need) { const n = NEEDS.find(x => x[0] === need);
     box.innerHTML = `<div class="sec"><h2>Para cuando: ${n[1].charAt(0).toLowerCase() + n[1].slice(1)}</h2><p class="hint">Te propongo empezar por la primera. Si no encaja, prueba las siguientes.</p><div class="doors">${n[3].map(id => door(byId[id])).join('')}</div><button class="clear" id="clearNeed">← Ver todas las herramientas</button></div>`;
     $('#clearNeed').onclick = () => { need = null; renderNeeds(); renderList(); }; bind(); return; }
