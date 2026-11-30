@@ -650,7 +650,7 @@ function renderOS() { $$('[data-os]').forEach(b => b.setAttribute('aria-pressed'
 $$('[data-os]').forEach(b => b.onclick = () => { os = b.dataset.os; renderOS(); }); renderOS();
 // Aviso grande para iPhone en Safari: que instale la app antes de escribir nada (en iPhone, Safari y la app del icono guardan cosas distintas)
 setTimeout(() => { if (os === 'ios' && /iphone|ipad|ipod|macintosh/i.test(navigator.userAgent) && 'ontouchend' in document && !standalone && !store.get('iosWarnDone', false)) {
-  $('#iosSteps').innerHTML = [`Toca el botón de compartir ${IC.share} (abajo en el centro).`, `Baja y toca <b>«Añadir a pantalla de inicio»</b> ${IC.plus} y después <b>«Añadir»</b>.`,
+  $('#iosSteps').innerHTML = [`Toca el botón de compartir ${IC.share} (abajo en el centro, o arriba a la derecha en iPad).`, `Baja y toca <b>«Añadir a pantalla de inicio»</b> ${IC.plus} y después <b>«Añadir»</b>.`,
     'Abre la app desde el icono nuevo. La primera vez te pedirá tu correo y te llegará un código para entrar.'].map(t => `<li>${t}</li>`).join('');
   $('#iosWarn').hidden = false; $('#tipbar').hidden = true;
   const fin = () => { store.set('iosWarnDone', true); $('#iosWarn').hidden = true; };
@@ -766,7 +766,7 @@ if (offFrom && navigator.onLine) history.replaceState(null, '', location.pathnam
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if (standalone) $('#install').hidden = true;
 else if (!store.get('tipDone', false) && $('#welcome').hidden) $('#tipbar').hidden = false;
-$('#tipHow').onclick = () => { $('#install').open = true; $('#install').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+$('#tipHow').onclick = () => { location.hash = 'ajustes'; setTimeout(() => { $('#install').open = true; $('#install').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120); };
 $('#tipX').onclick = () => { store.set('tipDone', true); $('#tipbar').hidden = true; };
 
 /* ---------- Copia de seguridad (todo lo guardado por las herramientas: claves «nombre.algo») ---------- */
