@@ -169,8 +169,8 @@
         <h1>Mi psicóloga <em>en el bolsillo</em></h1>
         <p class="sub">Durante años he creado mis propios materiales para trabajar en sesión y en casa. Ahora los he convertido en herramientas guiadas que llevas en el móvil, para los momentos en los que más las necesitas: a las tres de la mañana, en mitad de una discusión o cuando todo se desborda.</p>
         <div class="bh-ctas">
-          <a href="#ediciones" class="btn btn-teal">Pruébala gratis</a>
-          <a href="#precios" class="btn btn-ghost">Ver precios</a>
+          <a href="#precios" class="btn btn-quiero">Quiero las apps</a>
+          <a href="#ediciones" class="btn btn-ghost">Pruébala gratis</a>
         </div>
         <p class="bh-note" style="margin-top:10px">¿Ya tienes acceso? <a href="/pacientes/" style="color:var(--teal);font-weight:700;text-decoration:underline">Entrar en mi app</a></p>
         <p class="bh-note"><b style="color:var(--teal)">Cada mes, contenido nuevo.</b> No hay que descargar nada: se abre desde el navegador y puedes ponerla en la pantalla de inicio.</p>
@@ -403,5 +403,26 @@
 </footer>
 
 <script src="cookies.js" defer></script>
+<a href="#precios" id="quieroBar" class="quiero-bar" hidden>Quiero las apps</a>
+<style>
+  .quiero-bar{ position:fixed; left:16px; right:16px; bottom:calc(14px + env(safe-area-inset-bottom,0px)); z-index:60; display:block; text-align:center; background:#B9B20E; color:#0B4A5B; font-weight:800; font-size:17px; padding:15px 20px; border-radius:999px; box-shadow:0 10px 28px rgba(11,74,91,.4); text-decoration:none; transition:opacity .25s, transform .25s; }
+  .btn-quiero{ background:#B9B20E; border-color:#B9B20E; color:#0B4A5B; font-weight:800; }
+  .btn-quiero:hover{ background:#a19b0c; border-color:#a19b0c; color:#0B4A5B; }
+  .quiero-bar.off{ opacity:0; transform:translateY(20px); pointer-events:none; }
+  @media(min-width:901px){ .quiero-bar{ display:none !important; } }
+  @media(max-width:900px){ body{ padding-bottom:84px; } }
+</style>
+<script>
+(function(){
+  var bar=document.getElementById('quieroBar'); if(!bar||!('IntersectionObserver' in window)) return;
+  var hero=document.querySelector('.bh-ctas'), precios=document.getElementById('precios');
+  var heroVis=true, preciosVis=false;
+  function cookie(){ var c=document.querySelector('.cookie-banner'); return !!(c && c.getClientRects().length && getComputedStyle(c).visibility!=='hidden'); }
+  function upd(){ bar.hidden=false; bar.classList.toggle('off', heroVis||preciosVis||cookie()); }
+  document.addEventListener('click', function(){ setTimeout(upd, 60); });
+  new IntersectionObserver(function(e){ heroVis=e[0].isIntersecting; upd(); }).observe(hero);
+  new IntersectionObserver(function(e){ preciosVis=e[0].isIntersecting; upd(); },{threshold:0.15}).observe(precios);
+})();
+</script>
 </body>
 </html>
