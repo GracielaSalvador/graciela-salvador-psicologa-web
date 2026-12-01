@@ -209,7 +209,8 @@ footer.foot { margin-top: 36px; display: flex; flex-direction: column; gap: 8px;
 .pcols [data-pc][aria-pressed="true"] { box-shadow: 0 0 0 3px var(--tc); }
 .psep { width: 1px; height: 26px; background: var(--line); margin: 0 2px; }
 .psz { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
-.psz i { border-radius: 50%; background: var(--ink); display: block; } .psz[aria-pressed="true"] { border-color: var(--tc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tc) 30%, transparent); }
+.psz i { border-radius: 50%; background: var(--ink); display: block; }
+.pgoma { color: var(--ink); } .pgoma[aria-pressed="true"] { background: var(--tint, #eef4f5); } .psz[aria-pressed="true"] { border-color: var(--tc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tc) 30%, transparent); }
 @media (prefers-reduced-motion: reduce) { .pwash.go { animation: none; } .porb i { transition: none; } }
 .goal { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--soft); border-radius: 16px; padding: 10px 14px; min-height: 58px; }
 .goal b { font-family: var(--display); font-weight: 500; font-size: 1.25rem; color: var(--tc); line-height: 1.2; }
@@ -847,8 +848,8 @@ function luz() {
 /* ---------- Pintar despacio: colorear sin salirse, libre o mandala, con acuarela ---------- */
 const PINT = PINT_E;
 const PW = 320, PH = 400, PS = 2, PCX = PW * PS, PCY = PH * PS;
-const PCOL = ['#E9A39C', '#F2C38A', '#F1DE85', '#A9D4B2', '#8FC4D4', '#A7B2DF', '#C8A6D8', '#D7B696'];
-const PCOLN = ['rosa', 'naranja', 'amarillo', 'verde', 'azul', 'lila', 'morado', 'marrón'];
+const PCOL = ['#E9A39C', '#F2C38A', '#F1DE85', '#A9D4B2', '#8FC4D4', '#A7B2DF', '#C8A6D8', '#D7B696', '#D65F5A', '#E07BA6', '#D4A93A', '#5E9C76', '#5FBFB0', '#4F7FB8', '#8E6BB5', '#8A6A55', '#9AA3AE', '#4A4745'];
+const PCOLN = ['rosa', 'naranja', 'amarillo', 'verde', 'azul', 'lila', 'morado', 'marrón', 'rojo', 'fucsia', 'mostaza', 'verde oscuro', 'turquesa', 'azul oscuro', 'violeta', 'chocolate', 'gris', 'negro'];
 const pol = (r, a, cx = 160, cy = 200) => [cx + r * Math.cos(a), cy + r * Math.sin(a)].map(v => v.toFixed(1)).join(' ');
 const lens = (r1, r2, a, w, cx, cy) => `M${pol(r1, a, cx, cy)} Q${pol((r1 + r2) / 2, a - w, cx, cy)} ${pol(r2, a, cx, cy)} Q${pol((r1 + r2) / 2, a + w, cx, cy)} ${pol(r1, a, cx, cy)} Z`;
 const starP = (cx, cy, R, r) => 'M' + Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; return `${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)}`; }).join(' L') + ' Z';
@@ -902,7 +903,7 @@ function pintar() {
     <div class="seg" id="pmSeg"><button data-pm="col">Colorear</button><button data-pm="lib">Libre</button><button data-pm="man">Mandala</button></div>
     <div class="pdibs" id="pdibs">${dibs.map(d => `<button data-dib="${d.id}" aria-label="${d.n}">${lineSvg(d, 54, 68, 5)}</button>`).join('')}</div>
     <div class="pstage" id="pst"><canvas id="pc" width="${PCX}" height="${PCY}"></canvas><div id="pl" class="plines"></div><div class="pwash" id="pwash"></div><div class="porb" id="porb" hidden><i></i><span id="porbT">Toma aire</span></div></div>
-    <div class="pcols" id="pcols">${PCOL.map(c => `<button data-pc="${c}" style="--c:${c}" aria-label="Color"></button>`).join('')}<span class="psep"></span><button class="psz" data-sz="fin" aria-label="Pincel fino"><i style="width:8px;height:8px"></i></button><button class="psz" data-sz="gru" aria-label="Pincel grueso"><i style="width:16px;height:16px"></i></button></div>
+    <div class="pcols" id="pcols">${PCOL.map(c => `<button data-pc="${c}" style="--c:${c}" aria-label="Color"></button>`).join('')}<span class="psep"></span><button class="psz" data-sz="fin" aria-label="Pincel fino"><i style="width:8px;height:8px"></i></button><button class="psz" data-sz="gru" aria-label="Pincel grueso"><i style="width:16px;height:16px"></i></button><button class="psz pgoma" id="pgoma" aria-pressed="false" aria-label="Goma de borrar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14.5 4.5l5 5L10 19H5l-2-2 11.5-12.5z"/><path d="M9 10l5 5M5 19h14"/></svg></button></div>
     <button class="btn ghost small" id="pbr" aria-pressed="false" style="align-self:flex-start">Pintar al ritmo de la respiración</button>
     <div class="nav-row" style="margin:0" id="pend"><button class="btn ghost" id="pagua">Borrar con agua</button><button class="btn" id="pfin">He terminado</button></div>`;
   $('#bk').onclick = back;
@@ -914,15 +915,19 @@ function pintar() {
       $('#ls').textContent = 'Empieza dentro de una zona: el color se queda dentro, aunque el dedo se pase de la línea.'; }
     else if (m === 'man') { $('#pl').innerHTML = `<svg viewBox="0 0 ${PW} ${PH}">${Array.from({ length: 8 }, (_, i) => `<path d="M160 200 L${pol(240, i * Math.PI / 4 + Math.PI / 8)}" stroke="#3C3A38" stroke-opacity=".08" stroke-width="1"/>`).join('')}<circle cx="160" cy="200" r="3" fill="#3C3A38" fill-opacity=".2"/></svg>`; $('#ls').textContent = 'Lo que pintes se repite alrededor del centro, como una flor.'; }
     else { $('#pl').innerHTML = ''; $('#ls').textContent = 'Pinta lo que te apetezca. Si pasas varias veces, el color se hace más intenso.'; } };
-  const setCol = (c) => { PT.col = c; $$('#pcols [data-pc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pc === c)); };
+  const setCol = (c) => { PT.col = c; PT.erase = false; const g = $('#pgoma'); if (g) g.setAttribute('aria-pressed', 'false'); $$('#pcols [data-pc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pc === c)); };
   const setSz = (s) => { PT.size = s; $$('#pcols [data-sz]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sz === s)); };
   $$('#pmSeg button').forEach(b => b.onclick = () => setMode(b.dataset.pm));
   $$('#pdibs button').forEach(b => b.onclick = () => { PT.dib = b.dataset.dib; setMode('col'); });
-  $$('#pcols [data-pc]').forEach(b => b.onclick = () => setCol(b.dataset.pc)); $$('#pcols [data-sz]').forEach(b => b.onclick = () => setSz(b.dataset.sz));
+  $$('#pcols [data-pc]').forEach(b => b.onclick = () => setCol(b.dataset.pc)); $('#pgoma').onclick = () => { PT.erase = !PT.erase; $('#pgoma').setAttribute('aria-pressed', PT.erase); $$('#pcols [data-pc]').forEach(b => b.setAttribute('aria-pressed', !PT.erase && b.dataset.pc === PT.col)); }; $$('#pcols [data-sz]').forEach(b => b.onclick = () => setSz(b.dataset.sz));
   const R = () => (PT.size === 'fin' ? 7 : 15) * PS;
   const dab = (x2, X, Y, r) => { const g = x2.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, PT.col + '2a'); g.addColorStop(.6, PT.col + '1c'); g.addColorStop(1, PT.col + '00'); x2.fillStyle = g; x2.beginPath(); x2.arc(X, Y, r, 0, 7); x2.fill(); };
   const pts = (a, b, r) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(d / (r / 3))); return Array.from({ length: n }, (_, i) => [a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n]); };
-  const paint = (a, b) => { const r = R(), P = pts(a, b, r); PT.cnt[PT.col] = (PT.cnt[PT.col] || 0) + P.length;
+  const paint = (a, b) => { const r = R(), P = pts(a, b, r);
+    if (PT.erase) { ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = 'rgba(0,0,0,.55)'; const er = (x, y) => { ctx.beginPath(); ctx.arc(x, y, r * .9, 0, 7); ctx.fill(); };
+      P.forEach(([x, y]) => { if (PT.mode === 'man') { const dx = x - 160 * PS, dy = y - 200 * PS, rr = Math.hypot(dx, dy), a0 = Math.atan2(dy, dx); for (let k = 0; k < 8; k++) for (const s of [1, -1]) { const q = s * a0 + k * Math.PI / 4; er(160 * PS + rr * Math.cos(q), 200 * PS + rr * Math.sin(q)); } } else er(x, y); });
+      ctx.globalCompositeOperation = 'source-over'; return; }
+    PT.cnt[PT.col] = (PT.cnt[PT.col] || 0) + P.length;
     if (PT.mode === 'col' && lab) { if (!reg) return; const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
       const bx = Math.max(0, Math.floor(Math.min(...xs) - r)), by = Math.max(0, Math.floor(Math.min(...ys) - r)), bw = Math.min(PCX, Math.ceil(Math.max(...xs) + r)) - bx, bh = Math.min(PCY, Math.ceil(Math.max(...ys) + r)) - by; if (bw <= 0 || bh <= 0) return;
       sx.globalCompositeOperation = 'source-over'; sx.clearRect(bx, by, bw, bh); P.forEach(p => dab(sx, p[0], p[1], r));
@@ -946,11 +951,25 @@ function pintar() {
       if (f < (reduce ? 1 : 150)) raf = requestAnimationFrame(step); else { ctx.clearRect(0, 0, PCX, PCY); $('#ls').textContent = 'La hoja está limpia otra vez. Puedes volver a empezar o terminar.'; } };
     raf = requestAnimationFrame(step); };
   $('#pfin').onclick = () => { clearTimeout(PT.br); PT.br = 0; $('#porb').hidden = true; $('#ls').textContent = 'Has estado aquí un momento, contigo.';
-    $('#pend').outerHTML = `<div class="nav-row fade" style="margin:0"><button class="btn" id="go">Ahora, a lo que tienes alrededor →</button></div>`; $('#go').onclick = real; $('#go').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); };
+    $('#pend').outerHTML = `<div class="nav-row fade" style="margin:0"><button class="btn ghost" id="psave">Guardar mi dibujo</button><button class="btn" id="go">Ahora, a lo que tienes alrededor →</button></div>`; $('#go').onclick = real; $('#psave').onclick = () => guardarDibujo(cv); $('#go').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); };
   setCol(PT.col); setSz(PT.size); setMode(PT.mode);
   $('#play').scrollIntoView({ block: 'start' });
 }
 
+
+/* Guardar el dibujo como imagen (pintura + líneas sobre papel) */
+async function guardarDibujo(cv) {
+  const W = cv.width, H = cv.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#FFFDF8'; x.fillRect(0, 0, W, H); x.drawImage(cv, 0, 0);
+  const sv = document.querySelector('#pl svg');
+  if (sv) { try { const cl = sv.cloneNode(true); cl.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); cl.setAttribute('width', W); cl.setAttribute('height', H);
+    const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(cl));
+    await new Promise(r => { im.onload = r; im.onerror = r; }); x.drawImage(im, 0, 0, W, H); } catch (e) {} }
+  const blob = await new Promise(r => c.toBlob(r, 'image/png')); if (!blob) return;
+  const name = 'mi-dibujo-' + new Date().toISOString().slice(0, 10) + '.png', file = new File([blob], name, { type: 'image/png' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Mi dibujo' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
 /* ---------- El puente a la vida real: 3 · 2 · 1, distinto cada vez ---------- */
 const VER = ['de color azul', 'de color verde', 'blancas', 'redondas', 'de madera', 'que tengan letras', 'de color rojo o rosa', 'que brillen un poco'];
 const OIR = [['Escucha 2 sonidos: uno cerca de ti y otro más lejos.'], ['Escucha 2 sonidos: uno que se repita y otro que aparezca de vez en cuando.'], ['Escucha 2 sonidos: uno fuerte y otro muy suave.']];
