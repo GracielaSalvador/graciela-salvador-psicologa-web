@@ -115,7 +115,11 @@ a.door:hover { transform: translateY(-2px); }
 .door .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .door strong { font-family: var(--display); font-weight: 600; font-size: 1.12rem; line-height: 1.2; }
 .door .d { font-size: .88rem; opacity: .9; }
-.door .new { align-self: flex-start; font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--surface); padding: 2px 8px; border-radius: 999px; margin-bottom: 2px; }
+.door .new { align-self: flex-start; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: #E8DC3A; color: #0B4A5B; padding: 3px 10px; border-radius: 999px; margin-bottom: 4px; box-shadow: 0 0 0 2px rgba(255,255,255,.7), 0 2px 6px rgba(0,0,0,.15); }
+.pta { position: relative; }
+.pta .nv, .acc .nvs { background: #E8DC3A; color: #0B4A5B; font-family: inherit; font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 3px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.pta .nv { position: absolute; top: 10px; right: 10px; z-index: 2; }
+.acc .nvs { display: inline-block; margin-left: 8px; vertical-align: 1px; }
 .star { border: 0; background: transparent; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; color: inherit; opacity: .55; }
 .star svg { width: 22px; height: 22px; }
 .star[aria-pressed="true"] { opacity: 1; }
@@ -481,13 +485,14 @@ const byId = Object.fromEntries(TOOLS.map(t => [t.id, t]));
 const store = { get(k, d) { try { const v = localStorage.getItem('hub.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('hub.' + k, JSON.stringify(v)); } catch (e) {} } };
 let openAreas = store.get('openAreas', []).slice(-1), allArea = null;
 let favs = store.get('favs', []).filter(id => byId[id]), recent = store.get('recent', []).filter(id => byId[id]), seen = store.get('seen', []), need = null, area = 'all', q = '';
+const esNueva = (t) => typeof t.nueva === 'string' && Date.now() >= Date.parse(t.nueva) && Date.now() - Date.parse(t.nueva) < 15 * 864e5 && !seen.includes(t.id);
 const $ = (s) => document.querySelector(s), $$ = (s) => document.querySelectorAll(s);
 const svg = (inner, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 const STAR = '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>';
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function door(t) {
-  const style = `background:var(--c${t.c});color:var(--c${t.c}i)`, fav = favs.includes(t.id), isNew = typeof t.nueva === 'string' && Date.now() >= Date.parse(t.nueva) && Date.now() - Date.parse(t.nueva) < 15 * 864e5 && !seen.includes(t.id);
+  const style = `background:var(--c${t.c});color:var(--c${t.c}i)`, fav = favs.includes(t.id), isNew = esNueva(t);
   return `<div class="door" style="${style}"><a href="${t.href || t.id + '/'}" data-go="${t.go || t.id}" style="display:flex;align-items:center;gap:14px;flex:1;min-width:0;color:inherit;text-decoration:none">
     <span class="ico">${svg(t.ico)}</span><span class="txt">${isNew ? '<span class="new">Nueva</span>' : ''}<strong>${t.titulo}</strong><span class="d">${t.desc}</span></span></a>
     <button class="star" data-fav="${t.id}" aria-pressed="${fav}" aria-label="${fav ? 'Quitar de favoritas' : 'Añadir a favoritas'}: ${t.titulo}">${svg(STAR, 1.8)}</button></div>`;
@@ -565,7 +570,7 @@ function renderList() {
     $('#clearNeed').onclick = () => { need = null; renderNeeds(); renderList(); }; bind(); return; }
   $('#areas').hidden = true;
   box.innerHTML = `<p class="eyebrow" style="margin:0">Todas las herramientas, por áreas</p>` + AREAS.map(([k, n, c]) => { const ts = TOOLS.filter(t => t.area === k); if (!ts.length) return ''; const op = openAreas.includes(k);
-    return `<div class="acc"><button data-acc="${k}" aria-expanded="${op}" style="--dot:var(--c${c}i)"><span class="an"><b><span class="dot"></span>${n}</b><small>${k === 'esc' ? 'Todos los audios en un sitio' : `${ts.length} ${ts.length === 1 ? 'herramienta' : 'herramientas'}`}</small>${op ? '' : `<span class="mini">${ts.map(t => `<i style="background:var(--c${t.c});color:var(--c${t.c}i)">${svg(t.ico, 2)}</i>`).join('')}</span>`}</span><span class="chev">${svg('<path d="M9 6l6 6-6 6"/>', 2.2)}</span></button>${op ? `<div class="doors compact">${(ts.length > 6 && allArea !== k ? ts.slice(0, 6) : ts).map(door).join('')}${ts.length > 6 && allArea !== k ? `<button class="more" data-more="${k}">Ver las ${ts.length}</button>` : ''}</div>` : ''}</div>`; }).join('');
+    return `<div class="acc"><button data-acc="${k}" aria-expanded="${op}" style="--dot:var(--c${c}i)"><span class="an"><b><span class="dot"></span>${n}</b><small>${k === 'esc' ? 'Todos los audios en un sitio' : `${ts.length} ${ts.length === 1 ? 'herramienta' : 'herramientas'}`}${(() => { const nn = ts.filter(esNueva).length; return nn ? `<span class="nvs">${nn} ${nn === 1 ? 'nueva' : 'nuevas'}</span>` : ''; })()}</small>${op ? '' : `<span class="mini">${ts.map(t => `<i style="background:var(--c${t.c});color:var(--c${t.c}i)">${svg(t.ico, 2)}</i>`).join('')}</span>`}</span><span class="chev">${svg('<path d="M9 6l6 6-6 6"/>', 2.2)}</span></button>${op ? `<div class="doors compact">${(ts.length > 6 && allArea !== k ? ts.slice(0, 6) : ts).map(door).join('')}${ts.length > 6 && allArea !== k ? `<button class="more" data-more="${k}">Ver las ${ts.length}</button>` : ''}</div>` : ''}</div>`; }).join('');
   $$('[data-acc]').forEach(b => b.onclick = () => { const k = b.dataset.acc, abre = !openAreas.includes(k); openAreas = abre ? [k] : []; allArea = null; store.set('openAreas', openAreas); renderList(); if (abre) { const el = document.querySelector(`[data-acc="${k}"]`); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } });
   $$('[data-more]').forEach(b => b.onclick = () => { allArea = b.dataset.more; renderList(); });
   bind();
@@ -780,7 +785,7 @@ const BOLSILLOS = [
   ['#ajustes', 'Contacto y ajustes', 'Hablar con Graciela, mi cuenta y más', 'pana', '#A9694A', '#FCE3D2',
     '<g transform="rotate(5 60 33)"><rect x="32" y="14" width="56" height="38" rx="5" fill="#FFFFFF" stroke="#7E5E44" stroke-width="3"/><circle cx="48" cy="28" r="6" fill="#D08E6C"/><path d="M40 44 Q48 35 56 44" fill="#D08E6C"/><path d="M62 26 H80 M62 33 H76 M62 40 H78" stroke="#7E5E44" stroke-width="2.4" stroke-linecap="round"/></g>', ''],
 ];
-const bolsillo = ([href, t, sub, tela, borde, punt, detras, delante, go], i) => `<a class="pta${i === 0 ? ' urg' : ''}" href="${href}"${go ? ` data-go="${go}"` : ''}><svg viewBox="0 0 120 140" aria-hidden="true"><defs>${TELAS[tela]}</defs><g class="obj">${detras}</g><path d="M14 44 H106 V102 Q106 112 97 117 L60 136 L23 117 Q14 112 14 102 Z" fill="url(#t-${tela})" stroke="${borde}" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 54 H96 V99 Q96 105 90 109 L60 125 L30 109 Q24 105 24 99 Z" fill="none" stroke="${punt}" stroke-width="2" stroke-dasharray="4 4" opacity=".85"/><path d="M14 44 H106" stroke="${borde}" stroke-width="4" stroke-linecap="round"/>${delante ? `<g class="obj">${delante}</g>` : ''}</svg><b>${t}</b><small>${sub}</small></a>`;
+const bolsillo = ([href, t, sub, tela, borde, punt, detras, delante, go], i) => `<a class="pta${i === 0 ? ' urg' : ''}" href="${href}"${go ? ` data-go="${go}"` : ''}>${href === '#todas' && TOOLS.some(esNueva) ? '<span class="nv">Nuevas</span>' : ''}<svg viewBox="0 0 120 140" aria-hidden="true"><defs>${TELAS[tela]}</defs><g class="obj">${detras}</g><path d="M14 44 H106 V102 Q106 112 97 117 L60 136 L23 117 Q14 112 14 102 Z" fill="url(#t-${tela})" stroke="${borde}" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 54 H96 V99 Q96 105 90 109 L60 125 L30 109 Q24 105 24 99 Z" fill="none" stroke="${punt}" stroke-width="2" stroke-dasharray="4 4" opacity=".85"/><path d="M14 44 H106" stroke="${borde}" stroke-width="4" stroke-linecap="round"/>${delante ? `<g class="obj">${delante}</g>` : ''}</svg><b>${t}</b><small>${sub}</small></a>`;
 $('#puertas').innerHTML = BOLSILLOS.map(bolsillo).join('');
 const SUAVE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Al tocar un bolsillo, lo que asoma sale hacia arriba y entras. En la calma se entra al momento.
