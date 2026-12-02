@@ -43,6 +43,7 @@ async function suscripcionPro(d, email, prod, ahora) {
   if (d.type === 'subscription.created' || d.type === 'paid') {
     if (d.type === 'paid') { s.ultimo = ahora; s.periodo = prod.periodo; if (!s.cancelada || s.cancelada < ahora - 60000) s.activa = true; }
     else Object.assign(s, { activa: true, id: d.subscription_id, plan: d.plan_name || d.product_name, inicio: ahora, ultimo: ahora, periodo: prod.periodo, cancelada: 0, hasta: 0 });
+    if (pr.prueba) { pr.manual = false; pr.prueba = false; } // si estaba de prueba, pasa a su plan de Payhip
     pr.sub = s; pr.plazas = prod.plazas; await guardarPro(email, pr);
     if (pr.cerrada) await abrirPro(email, pr);
     await cuentaPropia(email);

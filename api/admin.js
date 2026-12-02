@@ -5,7 +5,8 @@ export const config = { runtime: 'edge' };
 
 const json = (o, st = 200, cookies = []) => { const h = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); for (const c of cookies) h.append('Set-Cookie', c); return new Response(JSON.stringify(o), { status: st, headers: h }); };
 const resumen = (email, p) => { const acc = accesos(p), t = Date.now();
-  return { email, nombre: p?.pac?.nombre || '', pac: p?.pac || null, m: acc.m > t ? acc.m : 0, g: acc.g > t ? acc.g : 0,
+  const col = (p?.mano || []).find((x) => x.colab);
+  return { email, nombre: p?.pac?.nombre || col?.nombre || '', col: col ? { apps: col.apps, hasta: col.hasta, desde: col.desde } : null, pac: p?.pac || null, m: acc.m > t ? acc.m : 0, g: acc.g > t ? acc.g : 0,
     sub: p?.sub ? { activa: !!p.sub.activa, apps: p.sub.apps || [], plan: p.sub.plan || '', periodo: p.sub.periodo || 0, inicio: p.sub.inicio || 0, cancelada: p.sub.cancelada || 0 } : null, reg: (p?.reg || []).map((r) => ({ apps: r.apps, hasta: r.hasta, meses: r.meses })), mano: p?.mano || [] }; };
 
 export default async function handler(req) {
@@ -69,13 +70,15 @@ export default async function handler(req) {
       if (d.accion === 'pro_crear') {
         // Alta a mano (por ejemplo, un centro con plazas a medida que paga con factura)
         const nuevo = !pr; pr = pr || { email: pe, creado: Date.now() };
-        pr.manual = true; pr.plazas = Math.max(1, Math.min(500, +d.plazas || 10)); pr.manualHasta = +d.hasta > 0 ? +d.hasta : 0; if (d.nombre) pr.nombre = String(d.nombre).slice(0, 60);
+        pr.manual = true; pr.plazas = Math.max(1, Math.min(500, +d.plazas || 10)); pr.manualHasta = +d.hasta > 0 ? +d.hasta : 0; pr.prueba = !!d.prueba && pr.manualHasta > 0; if (d.nombre) pr.nombre = String(d.nombre).slice(0, 60);
         await guardarPro(pe, pr); if (pr.cerrada && proActiva(pr)) await abrirPro(pe, pr); await cuentaPropia(pe);
         if (nuevo) await enviarCorreo(pe, 'Tu panel de profesional ya está listo', plantilla('g', 'Tu panel de profesional ya está listo', [
-          `Te he dado de alta en Mi psicóloga en el bolsillo para profesionales, con ${pr.plazas} plazas.`,
+          pr.prueba ? `Te he dado de alta en Mi psicóloga en el bolsillo para profesionales para que lo pruebes gratis hasta el ${fecha(pr.manualHasta)}, con ${pr.plazas} plazas para tus pacientes.`
+            : `Te he dado de alta en Mi psicóloga en el bolsillo para profesionales, con ${pr.plazas} plazas.`,
           'Desde tu panel puedes dar acceso a tus pacientes con su correo, darles el alta y ver todas las herramientas con su enlace para mandárselas. Entras con este mismo correo y un código, sin contraseñas.',
           { enlace: ['Entrar en mi panel', 'https://www.gracielasalvador.com/profesionales/'] },
-          'Antes de nada, en «Mi cuenta» escribe el nombre de tu consulta: tus pacientes lo verán en la app y en sus correos.']));
+          'Antes de nada, en «Mi cuenta» escribe el nombre de tu consulta: tus pacientes lo verán en la app y en sus correos.',
+          ...(pr.prueba ? ['Unos días antes de que termine la prueba te escribiré para recordártelo. Si después quieres seguir, podrás suscribirte con este mismo correo y tus pacientes conservarán su acceso.'] : [])]));
         return json({ ok: true });
       }
       if (!pr) return json({ error: 'No hay ninguna profesional con ese correo.' }, 404);
@@ -141,6 +144,30 @@ export default async function handler(req) {
         'He actualizado el correo con el que entras en la app. A partir de ahora, entra con este.', ...(await enlacesEntrar(nuevo, ap, 60 * 24 * 7)),
         'Lo que tenías escrito sigue en tu móvil, tal como lo dejaste.']));
       return json({ ok: true });
+    }
+    // Colaboraciones (por ejemplo, influencers que prueban las apps): acceso completo durante unos días, con su propio correo
+    if (/^colab_/.test(d.accion || '')) {
+      const t = Date.now(), dias = Math.max(1, Math.min(365, Math.round(+d.dias || 30)));
+      const col = (p.mano || []).find((x) => x.colab);
+      if (d.accion === 'colab_nueva') {
+        if (!apps.length) return json({ error: 'Elige al menos una app.' }, 400);
+        const nueva = { apps, desde: t, hasta: t + dias * DIA, colab: true, nombre: String(d.nombre || '').trim().slice(0, 60) };
+        p.mano = [...(p.mano || []).filter((x) => !x.colab), nueva]; await guardarPersona(email, p);
+        await enviarCorreo(email, 'Tus apps ya están abiertas', plantilla(apps[0], 'Tus apps ya están abiertas', [
+          `Gracias por querer probar ${nombresApps(apps)}. Te he abierto el acceso completo hasta el ${fecha(nueva.hasta)}, para que puedas usarla${apps.length > 1 ? 's' : ''} con calma en tu día a día.`,
+          ...(await enlacesEntrar(email, apps, 60 * 24 * 7)), T_CONSEJO,
+          'Para empezar, te recomiendo «Necesito calma ahora» y «Buscar lo que necesito», donde encuentras la herramienta que encaja con lo que te pasa.',
+          'Lo que escribas en las herramientas se guarda solo en tu móvil. Nadie más puede verlo, tampoco yo.',
+          'Me encantará saber qué te parecen. Y si te cuesta entrar o tienes cualquier duda, respóndeme a este correo.']));
+        return json({ ok: true, persona: resumen(email, p) });
+      }
+      if (!col) return json({ error: 'Este correo no está en tus colaboraciones.' }, 404);
+      if (d.accion === 'colab_alargar') { col.hasta = Math.max(col.hasta, t) + dias * DIA; if (p.avisos) for (const a of col.apps) delete p.avisos[a]; await guardarPersona(email, p); return json({ ok: true, persona: resumen(email, p) }); }
+      if (d.accion === 'colab_quitar') {
+        p.mano = (p.mano || []).filter((x) => !x.colab);
+        if (!p.sub && !p.pac && !p.pp && !(p.reg || []).length && !p.mano.length) { await db('DEL', 'u:' + email); await db('SREM', 'personas', email); }
+        else await guardarPersona(email, p);
+        return json({ ok: true }); }
     }
     if (!p.pac) return json({ error: 'Este correo no está en tu lista de pacientes.' }, 404);
     if (d.accion === 'alta') {

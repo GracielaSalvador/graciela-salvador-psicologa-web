@@ -248,7 +248,7 @@ export async function leerPro(email) { const v = await db('GET', 'pro:' + email)
 export async function guardarPro(email, pr) { await db('SET', 'pro:' + email, JSON.stringify(pr)); await db('SADD', 'pros', email); }
 export function proActiva(pr, t = ahora()) {
   if (!pr || pr.suspendida) return false;
-  if (pr.manual) return !pr.manualHasta || pr.manualHasta > t;
+  if (pr.manual && (!pr.manualHasta || pr.manualHasta > t)) return true;
   return !!pr.sub && (pr.sub.activa || (pr.sub.hasta || 0) > t);
 }
 export const plazaOcupada = (p, pro, t = ahora()) => !!(p && p.pp && p.pp.de === pro && !p.pp.propia && !p.pp.alta && (!p.pp.fin || p.pp.fin > t));

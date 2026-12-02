@@ -63,7 +63,7 @@ small { color: var(--muted); font-size: .84rem; }
   </section>
 
   <section id="app" hidden style="display:flex;flex-direction:column;gap:16px">
-    <div class="tabs" role="tablist"><button role="tab" data-t="pac" aria-selected="true">Mis pacientes</button><button role="tab" data-t="tod" aria-selected="false">Todas las personas</button><button role="tab" data-t="gra" aria-selected="false">Gratis</button><button role="tab" data-t="nov" aria-selected="false">Novedades</button><button role="tab" data-t="pro" aria-selected="false">Profesionales</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-t="pac" aria-selected="true">Mis pacientes</button><button role="tab" data-t="col" aria-selected="false">Colaboraciones</button><button role="tab" data-t="tod" aria-selected="false">Todas las personas</button><button role="tab" data-t="gra" aria-selected="false">Gratis</button><button role="tab" data-t="nov" aria-selected="false">Novedades</button><button role="tab" data-t="pro" aria-selected="false">Profesionales</button></div>
     <div id="v-gra" hidden style="display:none;flex-direction:column;gap:14px">
       <h1>Herramientas gratis</h1>
       <p>Lo que marques aquí se abre para todo el mundo, sin cuenta. Si pones una fecha, se abre solo hasta ese día (por ejemplo, para una promoción) y después se cierra sola. El inicio, la casita y la información legal son siempre gratis.</p>
@@ -78,11 +78,13 @@ small { color: var(--muted); font-size: .84rem; }
       <div id="prl" class="p"></div>
       <form class="card" id="prf">
         <h2>Dar de alta a mano</h2>
-        <p style="font-size:.9rem">Para un centro o una profesional que te paga con factura. Le llegará un correo con el enlace a su panel.</p>
+        <p style="font-size:.9rem">Para un centro o una profesional que te paga con factura, o para darle una prueba gratis a una compañera. Le llegará un correo con el enlace a su panel.</p>
+        <button type="button" class="g" id="prpr">Rellenar como prueba de 1 mes con 3 plazas</button>
         <label for="pre">Su correo</label><input id="pre" type="email" required placeholder="nombre@consulta.com">
         <label for="prn">Nombre de la consulta <small>(opcional)</small></label><input id="prn" type="text" maxlength="60">
         <label for="prp">Plazas</label><input id="prp" type="text" inputmode="numeric" value="10">
         <label for="prh">Hasta <small>(vacío = sin fecha de fin)</small></label><input id="prh" type="date">
+        <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="prx"> Es una prueba gratis <small>(unos días antes del fin le avisamos y le enviamos el enlace para suscribirse)</small></label>
         <button type="submit">Dar de alta</button><div class="m" id="prm"></div>
       </form>
     </div>
@@ -99,9 +101,25 @@ small { color: var(--muted); font-size: .84rem; }
         <div class="m" id="nvm"></div>
       </form>
     </div>
+    <div id="v-col" hidden style="display:none;flex-direction:column;gap:16px">
+      <h1>Colaboraciones</h1>
+      <p>Para dar acceso de prueba a quien no es paciente: por ejemplo, una influencer o una compañera que quiere conocer las apps. Le llega un correo pensado para ella y el acceso se cierra solo en la fecha que elijas. Unos días antes le avisamos.</p>
+      <form class="card" id="cf">
+        <h2>Dar acceso de prueba</h2>
+        <label for="ce">Su correo</label><input id="ce" type="email" inputmode="email" autocomplete="off" required placeholder="nombre@correo.com">
+        <label for="cn">Un nombre para reconocerla <small>(opcional)</small></label><input id="cn" type="text" maxlength="60" autocomplete="off" placeholder="Por ejemplo: Laura · Instagram">
+        <span style="font-weight:700;font-size:.9rem">Apps</span>
+        <div class="apps"><label><input type="checkbox" name="ca" value="m" checked> La Madrería</label><label><input type="checkbox" name="ca" value="g" checked> La general</label></div>
+        <label for="cd">Durante</label><select id="cd" style="font:inherit;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"><option value="14">2 semanas</option><option value="30" selected>1 mes</option><option value="60">2 meses</option><option value="90">3 meses</option></select>
+        <button type="submit">Dar acceso y enviarle el correo</button>
+        <div id="cm"></div>
+      </form>
+      <h2>Con acceso de prueba</h2>
+      <div id="col" class="p"></div>
+    </div>
     <div id="v-tod" hidden style="display:none;flex-direction:column;gap:14px">
       <h1>Todas las personas</h1>
-      <p>Quién tiene acceso ahora y por qué: porque está en terapia contigo, porque se ha suscrito o porque le han regalado una tarjeta. Las suscripciones y los regalos se abren y se cierran solos con Payhip.</p>
+      <p>Quién tiene acceso ahora y por qué: porque está en terapia contigo, porque se ha suscrito, porque le han regalado una tarjeta o porque le has dado acceso de prueba. Las suscripciones y los regalos se abren y se cierran solos con Payhip.</p>
       <div class="sum" id="sum"></div>
       <input type="text" id="q" placeholder="Buscar por nombre o correo" autocomplete="off" aria-label="Buscar por nombre o correo">
       <div class="chips fil" id="fil"></div>
@@ -140,7 +158,7 @@ const fija = (p) => FIJ.includes(p.email) || /graciela\s*admin/i.test(p.nombre |
 const rango = (p) => /graciela\s*admin/i.test(p.nombre || '') ? 2 : FIJ.includes(p.email) ? 1 : 0;
 const orden = (arr) => arr.map((p, i) => [p, i]).sort((a, b) => (rango(b[0]) - rango(a[0])) || (a[1] - b[1])).map((x) => x[0]);
 const pinBtn = (p) => /graciela\s*admin/i.test(p.nombre || '') ? '<span class="pin on" title="Siempre arriba">Fijada</span>' : `<button class="pin${fija(p) ? ' on' : ''}" data-pin="${esc(p.email)}" aria-pressed="${fija(p)}">${fija(p) ? 'Fijada' : 'Fijar arriba'}</button>`;
-function togglePin(e) { FIJ = FIJ.includes(e) ? FIJ.filter((x) => x !== e) : [...FIJ, e]; try { localStorage.setItem('adm.fijadas', JSON.stringify(FIJ)); } catch (er) {} pintaTodos(); pintaPac(); pintaPros(); }
+function togglePin(e) { FIJ = FIJ.includes(e) ? FIJ.filter((x) => x !== e) : [...FIJ, e]; try { localStorage.setItem('adm.fijadas', JSON.stringify(FIJ)); } catch (er) {} pintaTodos(); pintaPac(); pintaCol(); pintaPros(); }
 async function api(o) { const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o), credentials: 'same-origin' }); const j = await r.json().catch(() => ({ error: 'Sin respuesta' })); if (r.status === 401 && j.error === 'entrar') { show(false); throw new Error('entrar'); } if (!r.ok) throw new Error(j.error || 'Algo ha fallado'); return j; }
 function show(dentro) { $('#login').hidden = dentro; $('#app').hidden = !dentro; $('#app').style.display = dentro ? 'flex' : 'none'; $('#out').hidden = !dentro; }
 const msg = (el, t, ok) => { el.innerHTML = t ? `<div class="msg ${ok ? 'o' : 'e'}" role="${ok ? 'status' : 'alert'}">${esc(t)}</div>` : ''; };
@@ -159,6 +177,7 @@ const tipos = (p) => { const t = Date.now(), o = [];
   if (p.pac) o.push(p.pac.alta ? 'alta' : 'pac');
   if (p.sub && (p.sub.activa || Math.max(...(p.sub.apps || []).map((a) => p[a] || 0), 0) > t)) o.push('sub');
   if ((p.reg || []).some((r) => r.hasta > t)) o.push('reg');
+  if (p.col && p.col.hasta > t) o.push('col');
   return o; };
 const activa = (p) => Math.max(p.m, p.g) > Date.now();
 const hastaTxt = (v) => v >= SIEMPRE ? 'sin fecha de fin' : 'hasta el ' + fecha(v);
@@ -167,6 +186,7 @@ function tarjetaT(p) {
   if (ty.includes('pac')) chips.push('<span class="chip ok">En terapia</span>');
   if (ty.includes('alta')) chips.push('<span class="chip">Paciente con el alta</span>');
   if (p.sub) chips.push(p.sub.activa ? `<span class="chip ok">Suscripción ${p.sub.periodo > 100 * 864e5 ? 'anual' : 'mensual'}</span>` : `<span class="chip off">Suscripción cancelada</span>`);
+  if (ty.includes('col')) chips.push('<span class="chip">Colaboración</span>');
   (p.reg || []).filter((r) => r.hasta > t).forEach((r) => chips.push(`<span class="chip">Regalo de ${r.meses} meses</span>`));
   const acc = ['m', 'g'].filter((a) => p[a] > t).map((a) => `<span class="chip ${a === 'm' ? 'm' : ''}">${NOM[a]} · ${hastaTxt(p[a])}</span>`);
   return `<div class="card" data-e="${esc(p.email)}"><div class="top"><div><b>${esc(p.nombre || p.email)}</b>${p.nombre ? `<div class="mail">${esc(p.email)}</div>` : ''}</div>${pinBtn(p)}</div>
@@ -203,6 +223,27 @@ async function accionT(b) {
   catch (e) { if (e.message !== 'entrar') msg(m, e.message); b.disabled = false; }
 }
 $('#q').oninput = () => pintaTodos();
+// ---------- Colaboraciones ----------
+function pintaCol() {
+  const t = Date.now(), L = orden(TODOS.filter((p) => p.col).sort((a, b) => b.col.desde - a.col.desde));
+  $('#col').innerHTML = L.length ? L.map((p) => { const on = p.col.hasta > t;
+    return `<div class="card" data-e="${esc(p.email)}"><div class="top"><div><b>${esc(p.nombre || p.email)}</b>${p.nombre ? `<div class="mail">${esc(p.email)}</div>` : ''}</div>${pinBtn(p)}</div>
+    <div class="chips">${p.col.apps.map((a) => `<span class="chip ${a === 'm' ? 'm' : ''}">${NOM[a]}</span>`).join('')}${on ? `<span class="chip ok">Acceso hasta el ${fecha(p.col.hasta)}</span>` : '<span class="chip off">Prueba terminada</span>'}</div>
+    <small>Desde el ${fecha(p.col.desde)}</small>
+    <div class="acts">${on ? '<button class="g" data-c="enlace">Reenviar enlace</button>' : ''}<button class="g" data-c="colab_alargar">${on ? 'Alargar' : 'Volver a abrir'}</button><button class="w" data-c="colab_quitar">${on ? 'Quitar acceso' : 'Quitar de la lista'}</button></div><div class="m"></div></div>`; }).join('')
+    : '<div class="empty">Todavía no hay nadie. Da acceso de prueba con el formulario de arriba.</div>';
+  document.querySelectorAll('#col [data-pin]').forEach((b) => b.onclick = () => togglePin(b.dataset.pin));
+  document.querySelectorAll('#col [data-c]').forEach((b) => b.onclick = async () => {
+    const card = b.closest('[data-e]'), email = card.dataset.e, x = b.dataset.c, m = card.querySelector('.m'), nombre = card.querySelector('b').textContent, o = { accion: x, email };
+    if (x === 'colab_alargar') { const n = prompt('¿Cuántos días más?', '30'); if (!n) return; o.dias = +n; if (!(o.dias > 0)) return; }
+    if (x === 'colab_quitar' && !confirm(`¿Quitar el acceso de prueba a ${nombre}? Se le cerrará la app en menos de una hora. No se borra nada de su móvil.`)) return;
+    b.disabled = true;
+    try { await api(o); msg(m, x === 'enlace' ? 'Enlace enviado.' : 'Hecho.', true); setTimeout(cargar, 800); }
+    catch (e) { if (e.message !== 'entrar') msg(m, e.message); b.disabled = false; } });
+}
+$('#cf').onsubmit = async (ev) => { ev.preventDefault(); const apps = [...document.querySelectorAll('#cf [name=ca]:checked')].map((i) => i.value), bt = ev.target.querySelector('button'); bt.disabled = true;
+  try { await api({ accion: 'colab_nueva', email: $('#ce').value, nombre: $('#cn').value, apps, dias: +$('#cd').value }); msg($('#cm'), `Listo. Le hemos enviado el correo a ${$('#ce').value}.`, true); $('#ce').value = ''; $('#cn').value = ''; cargar(); } catch (e) { if (e.message !== 'entrar') msg($('#cm'), e.message); } bt.disabled = false; };
+
 // ---------- Herramientas gratis ----------
 const HERR = {"m": [["faltar", "Lo que no puede faltar"], ["peques", "Ayudar a mi peque a calmarse"], ["duelo", "El duelo por mi bebé"], ["primeras", "Las primeras horas"], ["pleno", "En pleno parto"], ["limpeq", "Poner límites con cariño"], ["familia", "La familia que queremos ser"], ["limfam", "Poner límites a la familia"], ["suenopos", "Dormir en el posparto"], ["lactancia", "Lactancia y emociones"], ["cuerpopos", "Mi cuerpo en el posparto"], ["animo", "Cuidar mi ánimo en el posparto"], ["cuerpoemb", "Mi cuerpo en el embarazo"], ["vinculo", "Conectar con mi bebé"], ["ansiedad", "Calmar mi ansiedad en el embarazo"], ["salto", "Cuando salto"], ["origen", "Saber de dónde vengo"], ["ventanas", "Dos ventanas"], ["recordar", "Recordar mi parto"], ["parto", "Prepararme para el parto"], ["pareja", "Seguir siendo pareja"], ["soledad", "Sentirme menos sola"], ["nacer", "Nacer como madre"], ["carga", "Aligerar mi carga mental"], ["liston", "Ajustar el listón"], ["carino", "Tratarme con cariño"], ["calma", "Calmarme o volver a mí"], ["escuchar", "Para escuchar"], ["impulsos", "Frenar a tiempo"], ["presente", "Volver al presente jugando"], ["emociones", "Entender lo que siento"], ["ahora", "Estar aquí y ahora"], ["energia", "Cuidar mi energía"], ["hablar", "Hablar sin pelear"], ["sesion", "Preparar mi sesión"]], "g": [["calma", "Calmarme o volver a mí"], ["emociones", "Entender lo que siento"], ["ahora", "Estar aquí y ahora"], ["presente", "Volver al presente jugando"], ["escuchar", "Para escuchar"], ["impulsos", "Frenar a tiempo"], ["enfado", "Gestionar mi enfado"], ["frustracion", "Ampliar mi ventana"], ["sueno", "Dormir mejor"], ["energia", "Cuidar mi energía"], ["ciclo", "Salir del círculo del miedo"], ["social", "Sentirme cómodo/a con los demás"], ["vueltas", "Darle menos vueltas"], ["incertidumbre", "Convivir con la incertidumbre"], ["pensamientos", "Revisar mis pensamientos"], ["quererme", "Quererme mejor"], ["cuerpo", "Hacer las paces con mi cuerpo"], ["carino", "Tratarme con cariño"], ["liston", "Ajustar el listón"], ["culpa", "Aliviar mi culpa"], ["verguenza", "Dejar de esconderme"], ["limites", "Poner un límite"], ["hablar", "Hablar sin pelear"], ["vinculos", "Vínculos sanos"], ["soledad", "Sentirme menos solo/a"], ["celos", "Calmar mis celos"], ["apego", "Mirar de dónde vengo"], ["activar", "Ponerme en marcha"], ["duelo", "Acompañar mi duelo"], ["cambios", "Atravesar un cambio"], ["rumbo", "Saber hacia dónde voy"], ["sesion", "Preparar mi sesión"]]};
 const dIso = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -225,7 +266,7 @@ $('#grSave').onclick = async () => {
   $('#grSave').disabled = false;
 };
 document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', x === b));
-  for (const v of ['pac', 'tod', 'gra', 'nov', 'pro']) { const on = b.dataset.t === v; $('#v-' + v).hidden = !on; $('#v-' + v).style.display = on ? 'flex' : 'none'; }
+  for (const v of ['pac', 'col', 'tod', 'gra', 'nov', 'pro']) { const on = b.dataset.t === v; $('#v-' + v).hidden = !on; $('#v-' + v).style.display = on ? 'flex' : 'none'; }
   if (b.dataset.t === 'gra') cargaGratis(); if (b.dataset.t === 'pro') cargaPros(); });
 
 function pintaPac() {
@@ -240,7 +281,7 @@ async function cargar() {
   const r = await api({ accion: 'lista' }), margenDias = r.margenDias; TODOS = r.lista; SIEMPRE = r.siempre || SIEMPRE;
   const lista = TODOS.filter((p) => p.pac);
   show(true); $('#mg').textContent = margenDias === 14 ? '2 semanas' : margenDias + ' días';
-  pintaTodos(); pintaPac();
+  pintaTodos(); pintaPac(); pintaCol();
 }
 async function accion(b) {
   const card = b.closest('[data-e]'), email = card.dataset.e, x = b.dataset.x, m = card.querySelector('.m');
@@ -293,7 +334,9 @@ function pintaPros() {
       if (x === 'pro_suspender' && !confirm('¿Suspender esta cuenta? Sus pacientes conservarán el acceso 2 semanas y le dejará de funcionar el panel para dar nuevos accesos.')) return;
       try { await api(o); cargaPros(); } catch (e) { if (e.message !== 'entrar') msg(c.querySelector('.m'), e.message); } }); }
 $('#prf').onsubmit = async (ev) => { ev.preventDefault(); const h = $('#prh').value ? new Date($('#prh').value + 'T23:59:00').getTime() : 0;
-  try { await api({ accion: 'pro_crear', email: $('#pre').value, nombre: $('#prn').value, plazas: +$('#prp').value, hasta: h }); msg($('#prm'), 'Hecho. Le hemos enviado el correo con su panel.', true); $('#pre').value = ''; $('#prn').value = ''; cargaPros(); } catch (e) { if (e.message !== 'entrar') msg($('#prm'), e.message); } };
+  try { await api({ accion: 'pro_crear', email: $('#pre').value, nombre: $('#prn').value, plazas: +$('#prp').value, hasta: h, prueba: $('#prx').checked }); msg($('#prm'), 'Hecho. Le hemos enviado el correo con su panel.', true); $('#pre').value = ''; $('#prn').value = ''; cargaPros(); } catch (e) { if (e.message !== 'entrar') msg($('#prm'), e.message); } };
+$('#prpr').onclick = () => { $('#prp').value = '3'; $('#prh').value = dIso(Date.now() + 30 * 864e5); $('#prx').checked = true; };
+$('#prh').onchange = () => { if (!$('#prh').value) $('#prx').checked = false; };
 $('#out').onclick = async () => { await api({ accion: 'salir' }).catch(() => {}); show(false); };
 cargar().catch(() => show(false));
 </script>
