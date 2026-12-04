@@ -22,6 +22,11 @@ export default async function handler(req) {
     }
     if (!(await esAdmin(req))) return json({ error: 'entrar' }, 401);
     if (d.accion === 'salir') return json({ ok: true }, 200, ['gs_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict']);
+    if (d.accion === 'uso') {
+      const mes = /^\d{4}-\d{2}$/.test(d.mes || '') ? d.mes : new Date(Date.now() + 3600e3).toISOString().slice(0, 7), out = {};
+      for (const a of ['m', 'g']) { const r = (await db('HGETALL', `uso:${mes}:${a}`)) || [], o = {}; for (let i = 0; i < r.length; i += 2) o[r[i]] = +r[i + 1]; out[a] = o; }
+      return json({ mes, uso: out });
+    }
     if (d.accion === 'gratis_ver') return json({ cfg: await gratisConfig() });
     if (d.accion === 'gratis_guardar') {
       const c = d.cfg || {}, out = {};

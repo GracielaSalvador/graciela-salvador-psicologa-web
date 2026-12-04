@@ -1083,5 +1083,13 @@ const PDFKIT = (() => {
   }
 })();
 </script>
+<script>/* Uso anónimo: suma 1 al contador de esta herramienta (una vez por visita) y de cada audio que se escucha. Sin datos personales ni nada de lo que escribes. */
+(() => { try {
+  const p = location.pathname.split('/').filter((x) => x && x !== 'index.html'), app = /^madreria\./.test(location.host) || p[0] === 'madreria' ? 'm' : 'g', id = p[p.length - 1];
+  if (!id || id === 'bolsillo' || id === 'madreria') return;
+  const ss = sessionStorage, env = (k) => { if (ss.getItem('uso:' + k)) return; ss.setItem('uso:' + k, '1'); const b = JSON.stringify({ app, id: k }); if (navigator.sendBeacon) navigator.sendBeacon('/api/uso', new Blob([b], { type: 'application/json' })); else fetch('/api/uso', { method: 'POST', body: b, keepalive: true, headers: { 'Content-Type': 'application/json' } }); };
+  env(id);
+  document.addEventListener('play', (e) => { const s = ((e.target && (e.target.currentSrc || e.target.src)) || '').split('/').pop().split(/[?#]/)[0]; if (/\.mp3$/.test(s)) env('a:' + s.replace(/\.mp3$/, '')); }, true);
+} catch (e) {} })();</script>
 </body>
 </html>
