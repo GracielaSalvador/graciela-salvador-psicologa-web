@@ -137,6 +137,7 @@ small { color: var(--muted); font-size: .84rem; }
       <h1>Todas las personas</h1>
       <p>Quién tiene acceso ahora y por qué: porque está en terapia contigo, porque se ha suscrito, porque le han regalado una tarjeta o porque le has dado acceso de prueba. Las suscripciones y los regalos se abren y se cierran solos con Payhip.</p>
       <div class="sum" id="sum"></div>
+      <p id="dePros" class="hint" hidden style="font-size:.9rem"></p>
       <input type="text" id="q" placeholder="Buscar por nombre o correo" autocomplete="off" aria-label="Buscar por nombre o correo">
       <div class="chips fil" id="fil"></div>
       <div id="tod" class="p"></div>
@@ -334,6 +335,7 @@ function pintaPac() {
 }
 async function cargar() {
   const r = await api({ accion: 'lista' }), margenDias = r.margenDias; TODOS = r.lista; SIEMPRE = r.siempre || SIEMPRE;
+  const dp = r.dePros || 0; $('#dePros').hidden = !dp; $('#dePros').textContent = dp ? `Además hay ${dp} ${dp === 1 ? 'persona' : 'personas'} con acceso a través de otras profesionales. Son sus pacientes, así que no aparecen aquí ni reciben tus novedades.` : '';
   const lista = TODOS.filter((p) => p.pac);
   show(true); $('#mg').textContent = margenDias === 14 ? '2 semanas' : margenDias + ' días';
   pintaTodos(); pintaPac(); pintaCol();

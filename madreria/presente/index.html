@@ -198,6 +198,12 @@ footer.foot { margin-top: 36px; display: flex; flex-direction: column; gap: 8px;
 .pdibs svg { display: block; width: 46px; height: 58px; }
 .pstage { position: relative; border-radius: 22px; overflow: hidden; border: 1.5px solid var(--line); background: #FFFDF7; touch-action: none; user-select: none; -webkit-user-select: none; aspect-ratio: 320 / 400; max-height: calc(100svh - 230px); margin: 0 auto; width: 100%; max-width: calc((100svh - 230px) * .8); }
 .pstage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pzoom { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.pzc { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 6px; z-index: 3; }
+.pzc button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line); background: rgba(255,255,255,.92); color: #2C3E44; display: grid; place-items: center; font-size: 1.3rem; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.pzc button[aria-pressed="true"] { background: #2C6E7E; color: #fff; border-color: #2C6E7E; }
+.pzc button:disabled { opacity: .4; }
+.pstage.moving canvas { cursor: grab; }
 .plines { position: absolute; inset: 0; pointer-events: none; } .plines svg { width: 100%; height: 100%; display: block; }
 .pwash { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(143,196,212,.35) 40%, rgba(143,196,212,.15) 60%, transparent); transform: translateY(-100%); }
 .pwash.go { animation: wash 2.6s ease-in-out; } @keyframes wash { to { transform: translateY(100%); } }
@@ -210,6 +216,7 @@ footer.foot { margin-top: 36px; display: flex; flex-direction: column; gap: 8px;
 .psep { width: 1px; height: 26px; background: var(--line); margin: 0 2px; }
 .psz { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
 .psz i { border-radius: 50%; background: var(--ink); display: block; }
+.psz:disabled { opacity: .35; cursor: default; } #pundo, #predo { color: var(--ink); }
 .pgoma { color: var(--ink); } .pgoma[aria-pressed="true"] { background: var(--tint, #eef4f5); } .psz[aria-pressed="true"] { border-color: var(--tc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tc) 30%, transparent); }
 @media (prefers-reduced-motion: reduce) { .pwash.go { animation: none; } .porb i { transition: none; } }
 .goal { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--soft); border-radius: 16px; padding: 10px 14px; min-height: 58px; }
@@ -902,15 +909,21 @@ function pintar() {
   $('#play').innerHTML = head(PINT.name) + `<div class="goal fade"><div><b>Pinta despacio</b><small id="ls">Ve y ven con el dedo, sin prisa. No hay nada que conseguir.</small></div></div>
     <div class="seg" id="pmSeg"><button data-pm="col">Colorear</button><button data-pm="lib">Libre</button><button data-pm="man">Mandala</button></div>
     <div class="pdibs" id="pdibs">${dibs.map(d => `<button data-dib="${d.id}" aria-label="${d.n}">${lineSvg(d, 54, 68, 5)}</button>`).join('')}</div>
-    <div class="pstage" id="pst"><canvas id="pc" width="${PCX}" height="${PCY}"></canvas><div id="pl" class="plines"></div><div class="pwash" id="pwash"></div><div class="porb" id="porb" hidden><i></i><span id="porbT">Toma aire</span></div></div>
-    <div class="pcols" id="pcols">${PCOL.map(c => `<button data-pc="${c}" style="--c:${c}" aria-label="Color"></button>`).join('')}<span class="psep"></span><button class="psz" data-sz="fin" aria-label="Pincel fino"><i style="width:8px;height:8px"></i></button><button class="psz" data-sz="gru" aria-label="Pincel grueso"><i style="width:16px;height:16px"></i></button><button class="psz pgoma" id="pgoma" aria-pressed="false" aria-label="Goma de borrar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14.5 4.5l5 5L10 19H5l-2-2 11.5-12.5z"/><path d="M9 10l5 5M5 19h14"/></svg></button></div>
+    <div class="pstage" id="pst"><div class="pzoom" id="pz"><canvas id="pc" width="${PCX}" height="${PCY}"></canvas><div id="pl" class="plines"></div><div class="pwash" id="pwash"></div></div><div class="pzc"><button type="button" id="pzOut" aria-label="Alejar el dibujo">−</button><button type="button" id="pzIn" aria-label="Acercar el dibujo">+</button><button type="button" id="pzMv" aria-pressed="false" aria-label="Mover el dibujo" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button></div><div class="porb" id="porb" hidden><i></i><span id="porbT">Toma aire</span></div></div>
+    <div class="pcols" id="pcols">${PCOL.map(c => `<button data-pc="${c}" style="--c:${c}" aria-label="Color"></button>`).join('')}<span class="psep"></span><button class="psz" data-sz="fin" aria-label="Pincel fino"><i style="width:8px;height:8px"></i></button><button class="psz" data-sz="gru" aria-label="Pincel grueso"><i style="width:16px;height:16px"></i></button><button class="psz pgoma" id="pgoma" aria-pressed="false" aria-label="Goma de borrar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14.5 4.5l5 5L10 19H5l-2-2 11.5-12.5z"/><path d="M9 10l5 5M5 19h14"/></svg></button><span class="psep"></span><button class="psz" id="pundo" aria-label="Deshacer el último trazo" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="psz" id="predo" aria-label="Rehacer el trazo" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
     <button class="btn ghost small" id="pbr" aria-pressed="false" style="align-self:flex-start">Pintar al ritmo de la respiración</button>
     <div class="nav-row" style="margin:0" id="pend"><button class="btn ghost" id="pagua">Borrar con agua</button><button class="btn" id="pfin">He terminado</button></div>`;
   $('#bk').onclick = back;
   const cv = $('#pc'), ctx = cv.getContext('2d'), scr = document.createElement('canvas'); scr.width = PCX; scr.height = PCY; const sx = scr.getContext('2d');
   let lab = null, reg = 0, last = null, busy = false;
+  /* Deshacer y rehacer: se guarda cómo estaba el dibujo antes de cada trazo */
+  const UND = [], RED = [], HMAX = 15;
+  const hBtns = () => { const u = $('#pundo'), r = $('#predo'); if (u) u.disabled = !UND.length; if (r) r.disabled = !RED.length; };
+  const snap = () => ctx.getImageData(0, 0, PCX, PCY);
+  const hPush = () => { UND.push(snap()); if (UND.length > HMAX) UND.shift(); RED.length = 0; hBtns(); };
+  const hReset = () => { UND.length = 0; RED.length = 0; hBtns(); };
   const setMode = async (m) => { PT.mode = m; $$('#pmSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pm === m)); $('#pdibs').hidden = m !== 'col';
-    ctx.clearRect(0, 0, PCX, PCY); lab = null;
+    ctx.clearRect(0, 0, PCX, PCY); lab = null; hReset();
     if (m === 'col') { const d = dibs.find(x => x.id === PT.dib) || dibs[0]; $$('#pdibs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dib === d.id)); $('#pl').innerHTML = lineSvg(d); busy = true; lab = await prepDib(d); busy = false;
       $('#ls').textContent = 'Empieza dentro de una zona: el color se queda dentro, aunque el dedo se pase de la línea.'; }
     else if (m === 'man') { $('#pl').innerHTML = `<svg viewBox="0 0 ${PW} ${PH}">${Array.from({ length: 8 }, (_, i) => `<path d="M160 200 L${pol(240, i * Math.PI / 4 + Math.PI / 8)}" stroke="#3C3A38" stroke-opacity=".08" stroke-width="1"/>`).join('')}<circle cx="160" cy="200" r="3" fill="#3C3A38" fill-opacity=".2"/></svg>`; $('#ls').textContent = 'Lo que pintes se repite alrededor del centro, como una flor.'; }
@@ -938,15 +951,36 @@ function pintar() {
     else P.forEach(p => dab(ctx, p[0], p[1], r));
     ctx.globalCompositeOperation = 'source-over'; };
   const at = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * PCX, (e.clientY - r.top) / r.height * PCY]; };
-  cv.onpointerdown = (e) => { if (busy) return; cv.setPointerCapture(e.pointerId); last = at(e);
+  /* Acercar y mover el dibujo: botones + y −, el botón de mover, o dos dedos */
+  const pst = $('#pst'), pz = $('#pz'), Z = { s: 1, x: 0, y: 0, mv: false }, ptr = new Map(); let pinch = null, pan = null;
+  const zApply = () => { const w = pst.clientWidth, h = pst.clientHeight; Z.s = Math.min(4, Math.max(1, Z.s)); Z.x = Math.min(0, Math.max(w - w * Z.s, Z.x)); Z.y = Math.min(0, Math.max(h - h * Z.s, Z.y));
+    pz.style.transform = `translate(${Z.x}px, ${Z.y}px) scale(${Z.s})`; $('#pzOut').disabled = Z.s <= 1; $('#pzIn').disabled = Z.s >= 4; $('#pzMv').hidden = Z.s <= 1; if (Z.s <= 1 && Z.mv) zMove(false); };
+  const zTo = (s, cx, cy) => { const k = s / Z.s; Z.x = cx - (cx - Z.x) * k; Z.y = cy - (cy - Z.y) * k; Z.s = s; zApply(); };
+  const zMove = (on) => { Z.mv = on; $('#pzMv').setAttribute('aria-pressed', on); pst.classList.toggle('moving', on); if (on) $('#ls').textContent = 'Arrastra para mover el dibujo. Vuelve a tocar las flechas para seguir pintando.'; };
+  $('#pzIn').onclick = () => { zTo(Math.min(4, Z.s * 1.6), pst.clientWidth / 2, pst.clientHeight / 2); if (Z.s > 1 && !PT.zHint) { PT.zHint = 1; $('#ls').textContent = 'Para moverte por el dibujo, toca las flechas o usa dos dedos.'; } };
+  $('#pzOut').onclick = () => zTo(Math.max(1, Z.s / 1.6), pst.clientWidth / 2, pst.clientHeight / 2);
+  $('#pzMv').onclick = () => zMove(!Z.mv);
+  const loc = (e) => { const r = pst.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  zApply();
+  cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, loc(e));
+    if (ptr.size === 2) { last = null; reg = 0; pan = null; const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s: Z.s, x: Z.x, y: Z.y, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return; }
+    if (ptr.size > 2) return;
+    if (Z.mv) { pan = { p: loc(e), x: Z.x, y: Z.y }; return; }
+    if (busy) return; hPush(); last = at(e);
     if (PT.mode === 'col' && lab) { const [x, y] = last.map(Math.round), v = lab[Math.min(PCY - 1, y) * PCX + Math.min(PCX - 1, x)]; reg = v > 0 ? v : 0;
       if (!reg) { const near = [[4, 0], [-4, 0], [0, 4], [0, -4], [8, 0], [-8, 0], [0, 8], [0, -8]].map(([a, b]) => lab[Math.min(PCY - 1, Math.max(0, y + b)) * PCX + Math.min(PCX - 1, Math.max(0, x + a))]).find(q => q > 0); reg = near || 0; } }
     paint(last, [last[0] + .1, last[1]]); };
-  cv.onpointermove = (e) => { if (!last) return; const p = at(e); paint(last, p); last = p; };
-  cv.onpointerup = cv.onpointercancel = () => { last = null; reg = 0; };
+  cv.onpointermove = (e) => { if (ptr.has(e.pointerId)) ptr.set(e.pointerId, loc(e));
+    if (pinch && ptr.size >= 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], s = Math.min(4, Math.max(1, pinch.s * d / pinch.d)), k = s / pinch.s;
+      Z.s = s; Z.x = m[0] - (pinch.m[0] - pinch.x) * k; Z.y = m[1] - (pinch.m[1] - pinch.y) * k; zApply(); return; }
+    if (pan) { const p = loc(e); Z.x = pan.x + p[0] - pan.p[0]; Z.y = pan.y + p[1] - pan.p[1]; zApply(); return; }
+    if (!last) return; const p = at(e); paint(last, p); last = p; };
+  cv.onpointerup = cv.onpointercancel = (e) => { ptr.delete(e.pointerId); if (ptr.size < 2) pinch = null; if (!ptr.size) pan = null; last = null; reg = 0; };
   $('#pbr').onclick = () => { const on = $('#pbr').getAttribute('aria-pressed') !== 'true'; $('#pbr').setAttribute('aria-pressed', on); $('#porb').hidden = !on; clearTimeout(PT.br); PT.br = 0;
     if (on) { const cyc = (inh) => { $('#porbT').textContent = inh ? 'Toma aire' : 'Suelta despacio'; $('#porb').className = 'porb ' + (inh ? 'in' : 'out'); PT.br = setTimeout(() => cyc(!inh), inh ? 4000 : 6000); }; cyc(true); } };
-  $('#pagua').onclick = () => { let f = 0; $('#pwash').classList.remove('go'); void $('#pwash').offsetWidth; $('#pwash').classList.add('go'); $('#ls').textContent = 'El agua se lo lleva todo, despacio.';
+  $('#pundo').onclick = () => { if (!UND.length) return; RED.push(snap()); ctx.putImageData(UND.pop(), 0, 0); hBtns(); };
+  $('#predo').onclick = () => { if (!RED.length) return; UND.push(snap()); ctx.putImageData(RED.pop(), 0, 0); hBtns(); };
+  $('#pagua').onclick = () => { hPush(); let f = 0; $('#pwash').classList.remove('go'); void $('#pwash').offsetWidth; $('#pwash').classList.add('go'); $('#ls').textContent = 'El agua se lo lleva todo, despacio.';
     const step = () => { ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = 'rgba(0,0,0,.035)'; ctx.fillRect(0, 0, PCX, PCY); ctx.globalCompositeOperation = 'source-over'; f++;
       if (f < (reduce ? 1 : 150)) raf = requestAnimationFrame(step); else { ctx.clearRect(0, 0, PCX, PCY); $('#ls').textContent = 'La hoja está limpia otra vez. Puedes volver a empezar o terminar.'; } };
     raf = requestAnimationFrame(step); };

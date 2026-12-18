@@ -9,6 +9,9 @@ const resumen = (email, p) => { const acc = accesos(p), t = Date.now();
   return { email, nombre: p?.pac?.nombre || col?.nombre || '', col: col ? { apps: col.apps, hasta: col.hasta, desde: col.desde } : null, pac: p?.pac || null, m: acc.m > t ? acc.m : 0, g: acc.g > t ? acc.g : 0,
     sub: p?.sub ? { activa: !!p.sub.activa, apps: p.sub.apps || [], plan: p.sub.plan || '', periodo: p.sub.periodo || 0, inicio: p.sub.inicio || 0, cancelada: p.sub.cancelada || 0 } : null, reg: (p?.reg || []).map((r) => ({ apps: r.apps, hasta: r.hasta, meses: r.meses })), mano: p?.mano || [] }; };
 
+// Pacientes que solo tienen acceso a través de otra profesional: son suyas, no tuyas. No se listan ni reciben tus novedades.
+const soloDePro = (p) => !!(p && p.pp && !p.pp.propia && !p.pac && !p.sub && !(p.reg || []).length && !(p.mano || []).length);
+
 export default async function handler(req) {
   let d = {}; try { d = req.method === 'POST' ? await req.json() : {}; } catch (e) {}
   try {
@@ -48,7 +51,7 @@ export default async function handler(req) {
       let pend = await db('GET', clave);
       if (pend === null) {
         const t = Date.now(), emails = [...new Set([...((await db('SMEMBERS', 'pacientes')) || []), ...((await db('SMEMBERS', 'personas')) || [])])], lista = [];
-        for (const e of emails) { const p = await leerPersona(e); if (!p || p.noNov) continue; const acc = accesos(p); if (destApps.some((a) => acc[a] > t)) lista.push(e); }
+        for (const e of emails) { const p = await leerPersona(e); if (!p || p.noNov || soloDePro(p)) continue; const acc = accesos(p); if (destApps.some((a) => acc[a] > t)) lista.push(e); }
         pend = JSON.stringify(lista); await db('SET', clave, pend, 'EX', '86400');
       }
       const lista = JSON.parse(pend), tanda = lista.splice(0, 8); let fallos = 0;
@@ -103,10 +106,10 @@ export default async function handler(req) {
     if (!d.accion || d.accion === 'lista') {
       // Todas las personas que han tenido algo alguna vez (pacientes, suscripciones, regalos)
       const emails = [...new Set([...((await db('SMEMBERS', 'pacientes')) || []), ...((await db('SMEMBERS', 'personas')) || [])])];
-      const lista = [];
-      for (const e of emails) { const p = await leerPersona(e); if (p) { const r = resumen(e, p); try { r.disp = await cuantosDispositivos(e); } catch (x) {} lista.push(r); } }
+      const lista = []; let dePros = 0;
+      for (const e of emails) { const p = await leerPersona(e); if (soloDePro(p)) { dePros++; continue; } if (p) { const r = resumen(e, p); try { r.disp = await cuantosDispositivos(e); } catch (x) {} lista.push(r); } }
       lista.sort((a, b) => (a.pac?.alta ? 1 : 0) - (b.pac?.alta ? 1 : 0) || (a.nombre || a.email).localeCompare(b.nombre || b.email));
-      return json({ lista, margenDias: MARGEN_ALTA / DIA, siempre: 8e15 });
+      return json({ lista, dePros, margenDias: MARGEN_ALTA / DIA, siempre: 8e15 });
     }
     const email = limpiaCorreo(d.email);
     if (!correoValido(email)) return json({ error: 'Ese correo no parece completo.' }, 400);
